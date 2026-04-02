@@ -100,8 +100,16 @@ impl StreamableHttpResponseClient {
     }
 }
 
+/// User-Agent name for the Codex MCP client.
+/// Used in both the HTTP User-Agent header and the MCP client_info.name field.
+pub const MCP_CLIENT_NAME: &str = "codex-mcp-client";
+
 fn build_http_client(default_headers: &HeaderMap) -> Result<reqwest::Client> {
-    let builder = apply_default_headers(reqwest::Client::builder(), default_headers);
+    let builder = apply_default_headers(
+        reqwest::Client::builder()
+            .user_agent(format!("{}/{}", MCP_CLIENT_NAME, env!("CARGO_PKG_VERSION"))),
+        default_headers,
+    );
     Ok(build_reqwest_client_with_custom_ca(builder)?)
 }
 
